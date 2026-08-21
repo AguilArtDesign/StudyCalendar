@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum TaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum NotificationType {
+  REMINDER
+  SYSTEM
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.VarChar(36)
+  firstName       String         @db.VarChar(100)
+  lastName        String         @db.VarChar(100)
+  email           String         @unique @db.VarChar(191)
+  passwordHash    String         @db.VarChar(255)
+  emailVerified   Boolean        @default(false)
+  emailVerifiedAt DateTime?      @db.DateTime(3)
+  createdAt       DateTime       @default(now()) @db.DateTime(3)
+  updatedAt       DateTime       @updatedAt @db.DateTime(3)
+  subjects        Subject[]
+  tasks           Task[]
+  reminders       Reminder[]
+  notifications   Notification[]
+  authTokens      AuthToken[]
+}
+
+model Subject {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  userId    String   @db.VarChar(36)
+  name      String   @db.VarChar(120)
+  color     String   @db.VarChar(9)
+  createdAt DateTime @default(now()) @db.DateTime(3)
+  updatedAt DateTime @updatedAt @db.DateTime(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Task {
+  id            String         @id @default(uuid()) @db.VarChar(36)
+  userId        String         @db.VarChar(36)
+  subjectId     String?        @db.VarChar(36)
+  title         String         @db.VarChar(200)
+  description   String?        @db.Text
+  startDate     DateTime       @db.DateTime(3)
+  endDate       DateTime       @db.DateTime(3)
+  allDay        Boolean        @default(false)
+  color         String?        @db.VarChar(9)
+  status        TaskStatus     @default(PENDING)
+  priority      TaskPriority?
+  createdAt     DateTime       @default(now()) @db.DateTime(3)
+  updatedAt     DateTime       @updatedAt @db.DateTime(3)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject       Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  reminders     Reminder[]
+  notifications Notification[]
+
+  @@index([userId, startDate])
+  @@index([userId, endDate])
+  @@index([userId, status, startDate])
+  @@index([subjectId])
+}
+
+model Reminder {
+  id                String        @id @default(uuid()) @db.VarChar(36)
+  userId            String        @db.VarChar(36)
+  taskId            String        @db.VarChar(36)
+  minutesBefore     Int           @default(0) @db.UnsignedInt
+  remindAt          DateTime      @db.DateTime(3)
+  sentAt            DateTime?     @db.DateTime(3)
+  emailSentAt       DateTime?     @db.DateTime(3)
+  emailProcessingAt DateTime?     @db.DateTime(3)
+  createdAt         DateTime      @default(now()) @db.DateTime(3)
+  updatedAt         DateTime      @updatedAt @db.DateTime(3)
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task              Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  notification      Notification?
+
+  @@unique([taskId, minutesBefore])
+  @@index([userId, remindAt, sentAt])
+  @@index([remindAt, emailSentAt, emailProcessingAt])
+}
+
+model AuthToken {
+  id        String        @id @default(uuid()) @db.VarChar(36)
+  userId    String        @db.VarChar(36)
+  type      AuthTokenType
+  tokenHash String        @unique @db.Char(64)
+  expiresAt DateTime      @db.DateTime(3)
+  usedAt    DateTime?     @db.DateTime(3)
+  createdAt DateTime      @default(now()) @db.DateTime(3)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, usedAt])
+  @@index([expiresAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.VarChar(36)
+  userId     String           @db.VarChar(36)
+  taskId     String?          @db.VarChar(36)
+  reminderId String?          @unique @db.VarChar(36)
+  type       NotificationType @default(REMINDER)
+  title      String           @db.VarChar(200)
+  message    String           @db.Text
+  isRead     Boolean          @default(false)
+  readAt     DateTime?        @db.DateTime(3)
+  createdAt  DateTime         @default(now()) @db.DateTime(3)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task       Task?            @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  reminder   Reminder?        @relation(fields: [reminderId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+  @@index([taskId])
+}

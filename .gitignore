@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+client/dist/
+server/dist/
+server/src/generated/prisma/
+*.tsbuildinfo
+
+# Environment and credentials
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Logs and runtime files
+logs/
+*.log
+npm-debug.log*
+*.pid
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test coverage and temporary files
+coverage/
+.cache/
+tmp/
+temp/
