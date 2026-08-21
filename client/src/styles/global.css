@@ -187,8 +187,12 @@
 }
 
 .profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  flex-direction: row;
   height: auto;
   gap: 0.65rem;
+  white-space: nowrap;
   padding-block: 0.4rem;
 }
 
@@ -844,6 +848,25 @@
   background: var(--surface);
 }
 
+.academic-calendar [role="columnheader"] {
+  border-bottom: 1px solid color-mix(in oklab, var(--accent) 24%, var(--border));
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface-secondary));
+}
+
+.academic-calendar [role="columnheader"] > div {
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.academic-calendar [role="columnheader"] [aria-hidden="true"] {
+  color: color-mix(in oklab, var(--foreground) 88%, var(--accent));
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
 .calendar-initial-skeleton {
   position: absolute;
   z-index: 5;
@@ -1187,6 +1210,88 @@
   margin-right: auto;
 }
 
+.task-details__header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.task-details__accent {
+  width: 0.35rem;
+  min-height: 4.1rem;
+  flex: 0 0 auto;
+  border-radius: 999px;
+}
+
+.task-details__header h2 {
+  margin-top: 0.55rem;
+}
+
+.task-details__chips {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.task-details__body {
+  display: grid;
+  gap: 1rem;
+}
+
+.task-details__schedule,
+.task-details__meta > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.task-details__schedule {
+  padding: 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--accent) 18%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+}
+
+.task-details__schedule > svg,
+.task-details__meta > div > svg {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  color: var(--accent);
+}
+
+.task-details__description {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.task-details__description p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task-details__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.task-details__meta > div {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--surface) 88%, var(--background));
+}
+
+.task-details__meta span {
+  min-width: 0;
+}
+
+.task-details__meta .typography:last-child {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 1100px) {
   .subjects-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1234,6 +1339,10 @@
   .task-form__delete {
     width: 100%;
     margin-right: 0;
+  }
+
+  .task-details__meta {
+    grid-template-columns: 1fr;
   }
 }
 

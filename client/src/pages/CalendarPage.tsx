@@ -4,6 +4,7 @@ import { Alert, Button, Card, Chip, toast, Typography } from "@heroui/react";
 import { useSearchParams } from "react-router-dom";
 import { AcademicCalendar } from "../components/AcademicCalendar";
 import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
+import { TaskDetailsModal } from "../components/TaskDetailsModal";
 import { TaskFormModal } from "../components/TaskFormModal";
 import { useSubjects } from "../hooks/useSubjects";
 import { useTasks } from "../hooks/useTasks";
@@ -27,6 +28,7 @@ export function CalendarPage() {
     deleteTask,
   } = useTasks();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [viewingTask, setViewingTask] = useState<Task | null>(null);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [initialSelection, setInitialSelection] = useState<TaskDateSelection | null>(null);
   const [deletingTask, setDeletingTask] = useState<Task | null>(null);
@@ -50,9 +52,7 @@ export function CalendarPage() {
 
     const requestedTask = tasks.find((task) => task.id === requestedTaskId);
     if (requestedTask) {
-      setInitialSelection(null);
-      setEditingTask(requestedTask);
-      setIsFormOpen(true);
+      setViewingTask(requestedTask);
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams, tasks]);
@@ -64,10 +64,15 @@ export function CalendarPage() {
   const handleTaskPress = (taskId: string) => {
     const task = tasks.find((item) => item.id === taskId);
     if (task) {
-      setInitialSelection(null);
-      setEditingTask(task);
-      setIsFormOpen(true);
+      setViewingTask(task);
     }
+  };
+
+  const openEdit = (task: Task) => {
+    setViewingTask(null);
+    setInitialSelection(null);
+    setEditingTask(task);
+    setIsFormOpen(true);
   };
 
   const handleDateSelect = (selection: TaskDateSelection) => {
@@ -153,6 +158,11 @@ export function CalendarPage() {
         </Card.Content>
       </Card>
 
+      <TaskDetailsModal
+        task={viewingTask}
+        onOpenChange={(isOpen) => { if (!isOpen) setViewingTask(null); }}
+        onEdit={openEdit}
+      />
       <TaskFormModal
         isOpen={isFormOpen}
         task={editingTask}
