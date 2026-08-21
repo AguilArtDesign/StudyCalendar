@@ -24,6 +24,6 @@
     "npm": ">=10.0.0"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1"
+    "concurrently": "^10.0.5"
   }
 }
