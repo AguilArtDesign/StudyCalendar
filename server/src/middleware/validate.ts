@@ -66,7 +66,6 @@ export function validateQuery(schema: ZodType, message = "Revisa los parametros 
       return;
     }
 
-    request.query = result.data as typeof request.query;
     next();
   };
 }
