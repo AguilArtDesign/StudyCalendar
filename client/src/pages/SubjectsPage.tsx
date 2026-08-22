@@ -91,16 +91,13 @@ export function SubjectsPage() {
                 <Card.Content>
                   <div className="subject-card__main">
                     <span className="subject-card__swatch" style={{ backgroundColor: subject.color }} aria-hidden="true" />
-                    <div>
-                      <Typography.Heading level={3}>{subject.name}</Typography.Heading>
-                      <Typography color="muted" type="body-sm">{subject.color}</Typography>
-                    </div>
+                    <Typography.Heading level={3}>{subject.name}</Typography.Heading>
                   </div>
                   <div className="subject-card__actions">
-                    <Button size="sm" variant="ghost" aria-label={`Editar ${subject.name}`} onPress={() => openEdit(subject)}>
+                    <Button size="sm" variant="secondary" aria-label={`Editar ${subject.name}`} onPress={() => openEdit(subject)}>
                       <Pencil width={17} height={17} /> Editar
                     </Button>
-                    <Button size="sm" variant="ghost" aria-label={`Eliminar ${subject.name}`} onPress={() => setDeletingSubject(subject)}>
+                    <Button className="subject-card__delete" isIconOnly size="sm" variant="ghost" aria-label={`Eliminar ${subject.name}`} onPress={() => setDeletingSubject(subject)}>
                       <TrashBin width={17} height={17} />
                     </Button>
                   </div>

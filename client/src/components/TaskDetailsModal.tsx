@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Calendar, CircleCheck, Clock, Pencil } from "@gravity-ui/icons";
+import { Bell, BookOpen, Calendar, CircleCheck, Clock, Pencil, TrashBin } from "@gravity-ui/icons";
 import { Button, Chip, Modal, Typography } from "@heroui/react";
 import type { Task } from "../types/task";
 
@@ -6,6 +6,7 @@ interface TaskDetailsModalProps {
   task: Task | null;
   onOpenChange: (isOpen: boolean) => void;
   onEdit: (task: Task) => void;
+  onDelete: (task: Task) => void;
 }
 
 const priorityLabels = {
@@ -57,7 +58,7 @@ function reminderLabel(minutes: number) {
   return `${minutes / 1_440} días antes`;
 }
 
-export function TaskDetailsModal({ task, onOpenChange, onEdit }: TaskDetailsModalProps) {
+export function TaskDetailsModal({ task, onOpenChange, onEdit, onDelete }: TaskDetailsModalProps) {
   const color = task?.color ?? task?.subject?.color ?? "#4F46E5";
 
   return (
@@ -65,7 +66,7 @@ export function TaskDetailsModal({ task, onOpenChange, onEdit }: TaskDetailsModa
       <Modal.Backdrop isOpen={Boolean(task)} onOpenChange={onOpenChange}>
         <Modal.Container placement="center" size="md">
           <Modal.Dialog>
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label="Cerrar vista previa" />
             {task ? (
               <>
                 <Modal.Header className="task-details__header">
@@ -90,12 +91,12 @@ export function TaskDetailsModal({ task, onOpenChange, onEdit }: TaskDetailsModa
                     </div>
                   </div>
 
-                  {task.description ? (
-                    <div className="task-details__description">
-                      <Typography color="muted" type="body-xs" weight="medium">Descripción</Typography>
-                      <Typography.Paragraph>{task.description}</Typography.Paragraph>
-                    </div>
-                  ) : null}
+                  <div className="task-details__description">
+                    <Typography color="muted" type="body-xs" weight="medium">Descripción</Typography>
+                    <Typography.Paragraph color={task.description ? "default" : "muted"}>
+                      {task.description || "Sin descripción"}
+                    </Typography.Paragraph>
+                  </div>
 
                   <div className="task-details__meta">
                     <div>
@@ -114,7 +115,7 @@ export function TaskDetailsModal({ task, onOpenChange, onEdit }: TaskDetailsModa
                 </Modal.Body>
 
                 <Modal.Footer>
-                  <Button variant="ghost" onPress={() => onOpenChange(false)}>Cerrar</Button>
+                  <Button variant="danger" onPress={() => onDelete(task)}><TrashBin width={17} height={17} /> Eliminar tarea</Button>
                   <Button variant="primary" onPress={() => onEdit(task)}><Pencil width={17} height={17} /> Editar tarea</Button>
                 </Modal.Footer>
               </>

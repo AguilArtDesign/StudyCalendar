@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getDashboardSummary } from "../services/dashboard.service";
 import type { DashboardSummary } from "../types/dashboard";
 import { requestErrorMessage } from "../utils/request-error";
+import { TASKS_CHANGED_EVENT } from "../utils/task-events";
 
 export function useDashboard() {
   const [dashboard, setDashboard] = useState<DashboardSummary | null>(null);
@@ -23,6 +24,12 @@ export function useDashboard() {
 
   useEffect(() => {
     void loadDashboard();
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    const refreshDashboard = () => void loadDashboard();
+    window.addEventListener(TASKS_CHANGED_EVENT, refreshDashboard);
+    return () => window.removeEventListener(TASKS_CHANGED_EVENT, refreshDashboard);
   }, [loadDashboard]);
 
   return { dashboard, isLoading, error, reload: loadDashboard };

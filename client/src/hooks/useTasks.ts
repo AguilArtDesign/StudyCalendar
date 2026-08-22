@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as taskService from "../services/task.service";
 import type { Task, TaskInput, TaskRange } from "../types/task";
 import { requestErrorMessage } from "../utils/request-error";
+import { TASKS_CHANGED_EVENT } from "../utils/task-events";
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -81,6 +82,12 @@ export function useTasks() {
     await taskService.deleteTask(id);
     setTasks((current) => current.filter((task) => task.id !== id));
   };
+
+  useEffect(() => {
+    const refreshTasks = () => void reload();
+    window.addEventListener(TASKS_CHANGED_EVENT, refreshTasks);
+    return () => window.removeEventListener(TASKS_CHANGED_EVENT, refreshTasks);
+  }, [reload]);
 
   return {
     tasks,

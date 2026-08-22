@@ -162,6 +162,7 @@ export function CalendarPage() {
         task={viewingTask}
         onOpenChange={(isOpen) => { if (!isOpen) setViewingTask(null); }}
         onEdit={openEdit}
+        onDelete={(task) => { setViewingTask(null); setDeletingTask(task); }}
       />
       <TaskFormModal
         isOpen={isFormOpen}
@@ -173,7 +174,6 @@ export function CalendarPage() {
           if (!isOpen) setInitialSelection(null);
         }}
         onSubmit={handleSave}
-        onRequestDelete={(task) => setDeletingTask(task)}
       />
       <DeleteTaskDialog
         task={deletingTask}

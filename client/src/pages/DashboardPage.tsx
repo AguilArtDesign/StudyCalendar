@@ -7,11 +7,20 @@ import {
   Clock,
   Plus,
 } from "@gravity-ui/icons";
-import { Alert, Button, Card, Chip, Skeleton, Typography } from "@heroui/react";
+import { Alert, Button, Card, Chip, Skeleton, toast, Typography } from "@heroui/react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { DeleteTaskDialog } from "../components/DeleteTaskDialog";
+import { TaskDetailsModal } from "../components/TaskDetailsModal";
+import { TaskFormModal } from "../components/TaskFormModal";
 import { useAuth } from "../context/AuthContext";
 import { useDashboard } from "../hooks/useDashboard";
+import { useSubjects } from "../hooks/useSubjects";
+import * as taskService from "../services/task.service";
 import type { DashboardCounts, DashboardTask } from "../types/dashboard";
+import type { Task, TaskInput } from "../types/task";
+import { requestErrorMessage } from "../utils/request-error";
+import { announceTasksChanged, openTaskForm } from "../utils/task-events";
 
 const summaryItems: Array<{
   key: keyof DashboardCounts;
@@ -53,15 +62,36 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { dashboard, isLoading, error, reload } = useDashboard();
+  const { subjects } = useSubjects();
+  const [viewingTask, setViewingTask] = useState<Task | null>(null);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [deletingTask, setDeletingTask] = useState<Task | null>(null);
+  const [openingTaskId, setOpeningTaskId] = useState<string | null>(null);
 
-  const openTask = (task: DashboardTask) => {
-    const start = new Date(task.startDate);
-    const date = [
-      start.getFullYear(),
-      String(start.getMonth() + 1).padStart(2, "0"),
-      String(start.getDate()).padStart(2, "0"),
-    ].join("-");
-    navigate(`/calendar?date=${date}&task=${task.id}`);
+  const openTask = async (task: DashboardTask) => {
+    setOpeningTaskId(task.id);
+    try {
+      setViewingTask(await taskService.getTask(task.id));
+    } catch (requestError: unknown) {
+      toast.danger("No pudimos abrir la tarea", {
+        description: requestErrorMessage(requestError, "Inténtalo nuevamente."),
+      });
+    } finally {
+      setOpeningTaskId(null);
+    }
+  };
+
+  const handleUpdateTask = async (input: TaskInput) => {
+    if (!editingTask) return;
+    await taskService.updateTask(editingTask.id, input);
+    announceTasksChanged();
+    toast.success("Tarea actualizada", { description: "Los cambios quedaron guardados." });
+  };
+
+  const handleDeleteTask = async (id: string) => {
+    await taskService.deleteTask(id);
+    announceTasksChanged();
+    toast.success("Tarea eliminada", { description: "También se cancelaron sus recordatorios futuros." });
   };
 
   return (
@@ -152,7 +182,7 @@ export function DashboardPage() {
               <Typography.Paragraph color="muted" size="sm">
                 Puedes crear una nueva tarea y reservar tiempo para completarla.
               </Typography.Paragraph>
-              <Button variant="primary" onPress={() => navigate("/calendar?new=task")}>
+              <Button variant="primary" onPress={openTaskForm}>
                 <Plus width={18} height={18} /> Nueva tarea
               </Button>
             </Card.Content>
@@ -169,8 +199,9 @@ export function DashboardPage() {
                     key={task.id}
                     className="upcoming-task"
                     variant="ghost"
-                    onPress={() => openTask(task)}
-                    aria-label={`Abrir ${task.title} en el calendario`}
+                    isPending={openingTaskId === task.id}
+                    onPress={() => void openTask(task)}
+                    aria-label={`Ver detalles de ${task.title}`}
                   >
                     <span className="upcoming-task__accent" style={{ backgroundColor: color }} aria-hidden="true" />
                     <span className="upcoming-task__content">
@@ -191,6 +222,26 @@ export function DashboardPage() {
           </Card>
         ) : null}
       </section>
+
+      <TaskDetailsModal
+        task={viewingTask}
+        onOpenChange={(isOpen) => { if (!isOpen) setViewingTask(null); }}
+        onEdit={(task) => { setViewingTask(null); setEditingTask(task); }}
+        onDelete={(task) => { setViewingTask(null); setDeletingTask(task); }}
+      />
+      <TaskFormModal
+        isOpen={Boolean(editingTask)}
+        task={editingTask}
+        initialSelection={null}
+        subjects={subjects}
+        onOpenChange={(isOpen) => { if (!isOpen) setEditingTask(null); }}
+        onSubmit={handleUpdateTask}
+      />
+      <DeleteTaskDialog
+        task={deletingTask}
+        onOpenChange={(isOpen) => { if (!isOpen) setDeletingTask(null); }}
+        onConfirm={handleDeleteTask}
+      />
     </div>
   );
 }

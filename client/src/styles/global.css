@@ -180,6 +180,27 @@
   white-space: nowrap;
 }
 
+.sidebar__avatar {
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px color-mix(in oklab, var(--accent) 45%, var(--border));
+}
+
+.sidebar__profile-email {
+  display: block;
+  max-width: 10.5rem;
+}
+
+.sidebar__profile-email-trigger.button {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 0;
+  border-radius: 0.25rem;
+  cursor: help;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -263,6 +284,26 @@
 .desktop-sidebar-toggle,
 .header-create-button {
   flex: 0 0 auto;
+}
+
+.app-header__icon-button.button {
+  border: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .app-header__icon-button.button:hover,
+  .app-header__icon-button.button[data-hovered="true"] {
+    background: var(--surface-secondary);
+  }
+}
+
+@media (hover: none) {
+  .app-header__icon-button.button:hover,
+  .app-header__icon-button.button[data-hovered="true"] {
+    background: var(--surface);
+  }
 }
 
 .header-create-button {
@@ -573,15 +614,16 @@
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 0.25rem 0.8rem;
-  padding: 1.1rem;
+  min-height: 5rem;
+  gap: 0.18rem 0.7rem;
+  padding: 0.75rem 0.85rem;
 }
 
 .summary-card__icon {
   display: grid;
   grid-row: span 2;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   place-items: center;
   border-radius: 0.9rem;
 }
@@ -618,11 +660,16 @@
 }
 
 .dashboard-page {
-  gap: 1.75rem;
+  gap: 2.35rem;
+}
+
+.summary-card {
+  padding: 0;
 }
 
 .upcoming-card {
   overflow: hidden;
+  padding: 0.25rem;
   border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
   box-shadow: var(--surface-shadow);
 }
@@ -630,18 +677,18 @@
 .upcoming-card .upcoming-list {
   display: grid;
   gap: 0;
-  padding: 0.4rem;
+  padding: 0.1rem;
 }
 
 .upcoming-task.button {
   display: grid;
   width: 100%;
   height: auto;
-  min-height: 5.1rem;
+  min-height: 4.25rem;
   grid-template-columns: 0.3rem minmax(0, 1fr) auto;
   justify-content: stretch;
-  gap: 0.9rem;
-  padding: 0.8rem;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
   border-radius: 0.85rem;
   text-align: left;
   white-space: normal;
@@ -888,7 +935,19 @@
 }
 
 .calendar-page {
-  gap: 1rem;
+  gap: 0;
+}
+
+.calendar-page .calendar-hero {
+  margin-bottom: 2rem;
+}
+
+.calendar-page .calendar-context {
+  margin-bottom: 0.45rem;
+}
+
+.calendar-page > .alert {
+  margin-bottom: 0.75rem;
 }
 
 .calendar-hero {
@@ -1022,7 +1081,7 @@
   gap: 1rem;
   padding: 1rem 1.15rem;
   border-bottom: 0;
-  background: color-mix(in oklab, var(--surface) 92%, var(--background));
+  background: transparent;
 }
 
 .calendar-toolbar__navigation,
@@ -1067,6 +1126,17 @@
   background: var(--surface);
 }
 
+.academic-calendar [role="grid"] {
+  overflow: hidden;
+  border-radius: 0.9rem 0.9rem 0 0;
+}
+
+.academic-calendar [role="rowgroup"]:first-child,
+.academic-calendar [role="rowgroup"]:first-child > [role="row"] {
+  overflow: hidden;
+  border-radius: 0.9rem 0.9rem 0 0;
+}
+
 .academic-calendar [role="columnheader"] {
   border-bottom: 1px solid color-mix(in oklab, var(--accent) 24%, var(--border));
   background: color-mix(in oklab, var(--accent) 8%, var(--surface-secondary));
@@ -1079,6 +1149,23 @@
 
 .academic-calendar [role="columnheader"]:last-child {
   border-start-end-radius: 0.85rem;
+}
+
+.academic-calendar:not(.academic-calendar--dayGridMonth) [role="grid"],
+.academic-calendar:not(.academic-calendar--dayGridMonth) [role="rowgroup"]:first-child,
+.academic-calendar:not(.academic-calendar--dayGridMonth) [role="rowgroup"]:first-child > [role="row"],
+.academic-calendar:not(.academic-calendar--dayGridMonth) [role="columnheader"]:first-child {
+  border-start-start-radius: 0;
+}
+
+@media (hover: hover) {
+  .academic-calendar [role="gridcell"] {
+    transition: background-color 150ms ease;
+  }
+
+  .academic-calendar [role="gridcell"]:hover {
+    background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+  }
 }
 
 .academic-calendar [role="columnheader"] > div {
@@ -1139,15 +1226,26 @@
   backdrop-filter: blur(8px);
 }
 
-.task-event {
+.academic-calendar .task-event {
+  min-height: 1.75rem;
+  padding: 0.22rem 0.4rem !important;
   cursor: grab;
+  border-inline-start-width: 3px;
+  border-color: var(--task-accent) !important;
+  border-radius: 0.45rem;
+  color: var(--foreground) !important;
+  background: var(--task-background) !important;
 }
 
-.task-event:active {
+.academic-calendar .task-event > :first-child {
+  background: var(--task-accent) !important;
+}
+
+.academic-calendar .task-event:active {
   cursor: grabbing;
 }
 
-.task-event--completed {
+.academic-calendar .task-event--completed {
   opacity: 0.62;
   text-decoration: line-through;
 }
@@ -1214,19 +1312,36 @@
 }
 
 .subjects-page {
-  gap: 1.25rem;
+  gap: 2rem;
 }
 
 .subjects-hero {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: 2rem;
   padding: clamp(1.4rem, 4vw, 2.4rem);
-  border: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--accent) 44%, var(--border));
   border-radius: 1.5rem;
-  background: linear-gradient(132deg, color-mix(in oklab, var(--accent) 13%, var(--surface)), var(--surface));
-  box-shadow: none;
+  background:
+    radial-gradient(circle at 88% 10%, color-mix(in oklab, var(--accent) 28%, transparent), transparent 21rem),
+    linear-gradient(132deg, color-mix(in oklab, var(--accent) 18%, var(--surface)), color-mix(in oklab, var(--accent) 7%, var(--surface)) 58%, var(--surface));
+  box-shadow: 0 0.65rem 1.8rem color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+.subjects-hero::after {
+  position: absolute;
+  z-index: -1;
+  right: -5rem;
+  bottom: -8rem;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  content: "";
 }
 
 .subjects-hero h2 {
@@ -1244,6 +1359,7 @@
 .subject-card {
   position: relative;
   overflow: hidden;
+  padding: 0;
 }
 
 .subject-card__accent {
@@ -1254,11 +1370,12 @@
 
 .subject-card .card__content {
   display: flex;
-  min-height: 7.5rem;
+  min-height: 5.75rem;
   align-items: center;
   justify-content: space-between;
+  flex-direction: row;
   gap: 1rem;
-  padding: 1.2rem 1rem 1.2rem 1.35rem;
+  padding: 0.8rem 0.8rem 0.8rem 1.15rem;
 }
 
 .subject-card__main {
@@ -1288,7 +1405,22 @@
 .subject-card__actions {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.4rem;
+}
+
+.subject-card__actions .button {
+  box-shadow: none;
+}
+
+.subject-card__delete.button {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+@media (hover: hover) {
+  .subject-card__delete.button:hover {
+    background: color-mix(in oklab, var(--danger) 20%, transparent);
+  }
 }
 
 .subject-card-skeleton {
@@ -1338,6 +1470,38 @@
   cursor: pointer;
 }
 
+.color-picker-panel {
+  display: grid;
+  width: min(15.5rem, calc(100vw - 2rem));
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.color-picker-panel .color-area {
+  width: 100%;
+  max-width: 100%;
+}
+
+.color-picker-hue {
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+}
+
+.color-picker-hue > [data-slot="color-slider-track"] {
+  grid-column: 1 / -1;
+}
+
+.color-picker-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.color-picker-fields__hex {
+  grid-column: 1 / -1;
+}
+
 .task-form {
   display: contents;
 }
@@ -1356,7 +1520,6 @@
 
 .task-form__switches > .switch,
 .task-form__color-section {
-  padding: 0.85rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--surface) 88%, var(--background));
@@ -1389,11 +1552,32 @@
 
 .task-form__switches > .switch {
   align-items: flex-start;
+  overflow: hidden;
 }
 
 .task-form__switches .switch__content {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 100%;
+  padding: 0.85rem;
+}
+
+.task-form__switch-copy {
+  display: grid;
+  min-width: 0;
   gap: 0.15rem;
+}
+
+.task-form__color-section > .switch .switch__content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.85rem;
 }
 
 .task-form__dates {
@@ -1435,8 +1619,35 @@
   gap: 0.4rem;
 }
 
-.task-form__delete {
-  margin-right: auto;
+.task-form__color-section > .color-picker,
+.task-form__color-section > .typography {
+  margin: 0 0.85rem 0.85rem;
+}
+
+.modal__backdrop,
+.alert-dialog__backdrop {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal__close-trigger,
+.alert-dialog__close-trigger {
+  display: grid;
+  z-index: 10;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.modal__close-trigger *,
+.alert-dialog__close-trigger * {
+  pointer-events: none;
 }
 
 .task-details__header {
@@ -1740,10 +1951,60 @@
   gap: 1rem;
 }
 
+.settings-profile-card {
+  grid-column: 1 / -1;
+}
+
+.settings-profile-card__content {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.settings-profile-card__avatar {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px color-mix(in oklab, var(--accent) 45%, var(--border));
+}
+
+.settings-profile-card__identity {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.settings-profile-card__identity .typography {
+  overflow-wrap: anywhere;
+}
+
+.settings-profile-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-profile-card__remove.button {
+  color: var(--danger);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .settings-card__header {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+  flex-direction: row;
   gap: 0.85rem;
+  text-align: left;
 }
 
 .settings-card__header h2,
@@ -1800,6 +2061,15 @@
   .settings-email-row {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .settings-profile-card__content {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .settings-profile-card__actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
   }
 }
 

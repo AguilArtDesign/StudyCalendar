@@ -4,20 +4,16 @@ import { Palette } from "@gravity-ui/icons";
 import {
   Alert,
   Button,
-  ColorArea,
-  ColorPicker,
-  ColorSlider,
-  ColorSwatch,
   Form,
   Input,
   Label,
   Modal,
   TextField,
   Typography,
-  parseColor,
 } from "@heroui/react";
 import type { Subject, SubjectInput } from "../types/subject";
 import { requestErrorMessage } from "../utils/request-error";
+import { ColorPickerControl } from "./ColorPickerControl";
 
 const DEFAULT_COLOR = "#4F46E5";
 
@@ -37,7 +33,8 @@ export function SubjectFormModal({ isOpen, subject, onOpenChange, onSubmit }: Su
   useEffect(() => {
     if (isOpen) {
       setName(subject?.name ?? "");
-      setColor(subject?.color ?? DEFAULT_COLOR);
+      const nextColor = subject?.color ?? DEFAULT_COLOR;
+      setColor(nextColor);
       setError(null);
     }
   }, [isOpen, subject]);
@@ -69,7 +66,7 @@ export function SubjectFormModal({ isOpen, subject, onOpenChange, onSubmit }: Su
       <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
         <Modal.Container placement="center" size="sm">
           <Modal.Dialog>
-            <Modal.CloseTrigger />
+            <Modal.CloseTrigger aria-label="Cerrar formulario" />
             <Modal.Header>
               <Modal.Icon><Palette width={20} height={20} /></Modal.Icon>
               <Modal.Heading>{subject ? "Editar materia" : "Nueva materia"}</Modal.Heading>
@@ -89,25 +86,12 @@ export function SubjectFormModal({ isOpen, subject, onOpenChange, onSubmit }: Su
 
                 <TextField fullWidth isRequired maxLength={120} value={name} onChange={setName}>
                   <Label>Nombre de la materia</Label>
-                  <Input autoFocus placeholder="Ej. Cálculo diferencial" />
+                  <Input autoFocus variant="secondary" placeholder="Ej. Cálculo diferencial" />
                 </TextField>
 
                 <div className="subject-color-field">
                   <Typography weight="medium" type="body-sm">Color</Typography>
-                  <ColorPicker value={parseColor(color)} onChange={(value) => setColor(value.toString("hex").toUpperCase())}>
-                    <ColorPicker.Trigger className="subject-color-trigger">
-                      <ColorSwatch />
-                      <span>{color}</span>
-                    </ColorPicker.Trigger>
-                    <ColorPicker.Popover>
-                      <ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness">
-                        <ColorArea.Thumb />
-                      </ColorArea>
-                      <ColorSlider channel="hue" colorSpace="hsb">
-                        <ColorSlider.Track><ColorSlider.Thumb /></ColorSlider.Track>
-                      </ColorSlider>
-                    </ColorPicker.Popover>
-                  </ColorPicker>
+                  <ColorPickerControl value={color} onChange={setColor} />
                 </div>
               </Modal.Body>
               <Modal.Footer>

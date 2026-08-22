@@ -1,9 +1,10 @@
 import type { ComponentType, SVGProps } from "react";
 import { ArrowRightFromSquare, BookOpen, Calendar, Gear, House } from "@gravity-ui/icons";
-import { Avatar, Button, Typography } from "@heroui/react";
+import { Avatar, Button, Tooltip, Typography } from "@heroui/react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useUserAvatar } from "../hooks/useUserAvatar";
 
 interface SidebarProps {
   closeOnNavigate?: boolean;
@@ -29,6 +30,7 @@ export function Sidebar({ closeOnNavigate = false }: SidebarProps) {
   const [logoutFailed, setLogoutFailed] = useState(false);
   const closeSlot = closeOnNavigate ? { slot: "close" as const } : {};
   const initials = `${user?.firstName.at(0) ?? "E"}${user?.lastName.at(0) ?? "S"}`.toUpperCase();
+  const { avatarUrl } = useUserAvatar(user?.id);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -47,16 +49,26 @@ export function Sidebar({ closeOnNavigate = false }: SidebarProps) {
   return (
     <div className="sidebar__content">
       <div className="sidebar__profile">
-        <Avatar size="sm">
+        <Avatar className="sidebar__avatar" size="md" color="accent">
+          {avatarUrl ? <Avatar.Image src={avatarUrl} alt={`Foto de ${user?.firstName ?? "usuario"}`} /> : null}
           <Avatar.Fallback>{initials}</Avatar.Fallback>
         </Avatar>
         <span className="sidebar__profile-copy">
           <Typography weight="semibold" type="body-sm">
             {user ? `${user.firstName} ${user.lastName}` : "Estudiante"}
           </Typography>
-          <Typography color="muted" type="body-xs">
-            {user?.email ?? "Cuenta personal"}
-          </Typography>
+          <Tooltip>
+            <Tooltip.Trigger>
+              <Button className="sidebar__profile-email-trigger" size="sm" variant="ghost">
+                <Typography className="sidebar__profile-email" color="muted" type="body-xs">
+                  {user?.email ?? "Cuenta personal"}
+                </Typography>
+              </Button>
+            </Tooltip.Trigger>
+            <Tooltip.Content placement="bottom start" showArrow>
+              {user?.email ?? "Cuenta personal"}
+            </Tooltip.Content>
+          </Tooltip>
         </span>
       </div>
 

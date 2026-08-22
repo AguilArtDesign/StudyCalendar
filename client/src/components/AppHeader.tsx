@@ -1,7 +1,7 @@
 import { LayoutSideContentLeft, Plus, Xmark } from "@gravity-ui/icons";
 import { Button, Drawer, Typography } from "@heroui/react";
-import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { openTaskForm } from "../utils/task-events";
 import { Sidebar } from "./Sidebar";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { NotificationsPopover } from "./NotificationsPopover";
@@ -19,7 +19,6 @@ function greetingForCurrentTime() {
 }
 
 export function AppHeader({ isSidebarCollapsed, onToggleSidebar }: AppHeaderProps) {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const greeting = greetingForCurrentTime();
 
@@ -29,7 +28,7 @@ export function AppHeader({ isSidebarCollapsed, onToggleSidebar }: AppHeaderProp
         <Button
           isIconOnly
           variant="ghost"
-          className="desktop-sidebar-toggle"
+          className="desktop-sidebar-toggle app-header__icon-button"
           aria-label={isSidebarCollapsed ? "Mostrar barra lateral" : "Ocultar barra lateral"}
           aria-expanded={!isSidebarCollapsed}
           onPress={onToggleSidebar}
@@ -41,7 +40,7 @@ export function AppHeader({ isSidebarCollapsed, onToggleSidebar }: AppHeaderProp
           <Drawer>
             <Drawer.Trigger
               aria-label="Abrir navegación"
-              className="button button--icon-only button--md button--ghost"
+              className="button button--icon-only button--md button--ghost app-header__icon-button"
             >
               <LayoutSideContentLeft width={20} height={20} />
             </Drawer.Trigger>
@@ -72,7 +71,7 @@ export function AppHeader({ isSidebarCollapsed, onToggleSidebar }: AppHeaderProp
           variant="primary"
           className="header-create-button"
           aria-label="Nueva tarea"
-          onPress={() => navigate("/calendar?new=task")}
+          onPress={openTaskForm}
         >
           <Plus width={18} height={18} />
           <span>Nueva tarea</span>

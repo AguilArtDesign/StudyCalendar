@@ -49,12 +49,8 @@ interface AcademicCalendarProps {
   ) => Promise<void>;
 }
 
-function contrastColor(hexColor: string) {
-  const red = Number.parseInt(hexColor.slice(1, 3), 16);
-  const green = Number.parseInt(hexColor.slice(3, 5), 16);
-  const blue = Number.parseInt(hexColor.slice(5, 7), 16);
-  const luminance = (red * 299 + green * 587 + blue * 114) / 1_000;
-  return luminance > 150 ? "#111827" : "#FFFFFF";
+function transparentEventColor(hexColor: string) {
+  return /^#[0-9A-F]{6}$/i.test(hexColor) ? `${hexColor}26` : hexColor;
 }
 
 export function AcademicCalendar({
@@ -90,7 +86,8 @@ export function AcademicCalendar({
       end: task.endDate,
       allDay: task.allDay,
       color,
-      contrastColor: contrastColor(color),
+      contrastColor: "var(--foreground)",
+      extendedProps: { taskColor: color },
       className: task.status === "COMPLETED" ? "task-event task-event--completed" : "task-event",
     };
   }), [tasks]);
@@ -153,7 +150,7 @@ export function AcademicCalendar({
   };
 
   return (
-    <div className="academic-calendar">
+    <div className={`academic-calendar academic-calendar--${activeView}`}>
       <div className="calendar-toolbar">
         <div className="calendar-toolbar__navigation" aria-label="Navegación del calendario">
           <Button
@@ -239,6 +236,11 @@ export function AcademicCalendar({
           dateClick={handleDateClick}
           events={events}
           eventClick={handleEventClick}
+          eventDidMount={({ el, event }) => {
+            const eventColor = String(event.extendedProps.taskColor ?? "#4F46E5");
+            el.style.setProperty("--task-accent", eventColor);
+            el.style.setProperty("--task-background", transparentEventColor(eventColor));
+          }}
           editable
           eventStartEditable
           eventDurationEditable

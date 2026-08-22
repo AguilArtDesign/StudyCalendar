@@ -76,7 +76,7 @@ export function NotificationsPopover() {
             <button
               {...props}
               type="button"
-              className="button button--icon-only button--md button--ghost"
+              className="button button--icon-only button--md button--ghost app-header__icon-button"
               aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : "Notificaciones"}
             >
               <Bell width={19} height={19} />

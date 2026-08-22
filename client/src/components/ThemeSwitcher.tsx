@@ -8,14 +8,17 @@ export function ThemeSwitcher() {
 
   return (
     <Tooltip>
-      <Button
-        aria-label={label}
-        isIconOnly
-        variant="ghost"
-        onPress={() => setTheme(isDark ? "light" : "dark")}
-      >
-        {isDark ? <Sun width={19} height={19} /> : <Moon width={19} height={19} />}
-      </Button>
+      <Tooltip.Trigger>
+        <Button
+          aria-label={label}
+          isIconOnly
+          variant="ghost"
+          className="app-header__icon-button"
+          onPress={() => setTheme(isDark ? "light" : "dark")}
+        >
+          {isDark ? <Sun width={19} height={19} /> : <Moon width={19} height={19} />}
+        </Button>
+      </Tooltip.Trigger>
       <Tooltip.Content placement="bottom" showArrow>
         {label}
       </Tooltip.Content>
