@@ -188,7 +188,7 @@ export function AcademicCalendar({
             <Button
               key={id}
               size="sm"
-              variant={activeView === id ? "primary" : "ghost"}
+              variant="ghost"
               aria-pressed={activeView === id}
               onPress={() => changeView(id)}
             >

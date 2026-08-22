@@ -58,7 +58,9 @@ export function NotificationsPopover() {
     setActionError(null);
     try {
       await markAllRead();
-      toast.success("Notificaciones leídas");
+      toast.success("Notificaciones leídas", {
+        description: "Todos tus avisos quedaron marcados como revisados.",
+      });
     } catch {
       setActionError("No pudimos marcar todas como leídas");
     } finally {

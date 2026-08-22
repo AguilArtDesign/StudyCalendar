@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRotateRight, Calendar, Clock, Plus } from "@gravity-ui/icons";
+import { ArrowRotateRight, Calendar, Clock } from "@gravity-ui/icons";
 import { Alert, Button, Card, Chip, toast, Typography } from "@heroui/react";
 import { useSearchParams } from "react-router-dom";
 import { AcademicCalendar } from "../components/AcademicCalendar";
@@ -124,9 +124,9 @@ export function CalendarPage() {
             Recorre tu semestre en vista mensual, semanal o diaria.
           </Typography.Paragraph>
         </div>
-        <Button variant="primary" onPress={openCreate}>
-          <Plus width={18} height={18} /> Nueva tarea
-        </Button>
+        <div className="calendar-hero__orb" aria-hidden="true">
+          <Clock width={54} height={54} />
+        </div>
       </section>
 
       <div className="calendar-context" aria-label="Estado del calendario">
