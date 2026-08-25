@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowChevronLeft,
   ArrowChevronRight,
@@ -35,6 +35,112 @@ const calendarViews = [
 
 type CalendarView = (typeof calendarViews)[number]["id"];
 
+function positionEventPopover(trigger: HTMLElement) {
+  const isMobilePopover = window.matchMedia("(max-width: 600px)").matches;
+  const measuringClass = "calendar-event-popover-is-measuring";
+  const positionedClass = "calendar-event-popover--positioned";
+  const maxMeasurementFrames = 12;
+  let measurementFrame = 0;
+  let previousHeight = -1;
+  let stableHeightFrames = 0;
+
+  if (isMobilePopover) {
+    document.documentElement.classList.add(measuringClass);
+    document.querySelector<HTMLElement>(".calendar-event-popover")
+      ?.classList.remove(positionedClass);
+  }
+
+  const measureAndPosition = () => {
+    measurementFrame += 1;
+    const popover = document.querySelector<HTMLElement>(".calendar-event-popover");
+
+    if (!popover) {
+      if (measurementFrame < maxMeasurementFrames) {
+        window.requestAnimationFrame(measureAndPosition);
+      } else if (isMobilePopover) {
+        document.documentElement.classList.remove(measuringClass);
+      }
+      return;
+    }
+
+    if (isMobilePopover) {
+      popover.classList.remove(positionedClass);
+      popover.style.setProperty("position", "fixed", "important");
+      popover.style.setProperty("left", "50vw", "important");
+      popover.style.setProperty("transform", "translateX(-50%)");
+    }
+
+    const popoverRect = popover.getBoundingClientRect();
+    if (isMobilePopover) {
+      if (Math.abs(popoverRect.height - previousHeight) < 0.5) {
+        stableHeightFrames += 1;
+      } else {
+        stableHeightFrames = 0;
+        previousHeight = popoverRect.height;
+      }
+
+      if (stableHeightFrames < 2 && measurementFrame < maxMeasurementFrames) {
+        window.requestAnimationFrame(measureAndPosition);
+        return;
+      }
+    }
+
+    const gap = 8;
+    const triggerRect = trigger.getBoundingClientRect();
+    if (isMobilePopover) {
+      const horizontalCorrection = window.innerWidth / 2
+        - (popoverRect.left + popoverRect.width / 2);
+
+      if (Math.abs(horizontalCorrection) > 0.5) {
+        popover.style.setProperty(
+          "left",
+          `calc(50vw + ${horizontalCorrection}px)`,
+          "important",
+        );
+      }
+    }
+
+    const isFixed = isMobilePopover || window.getComputedStyle(popover).position === "fixed";
+    const verticalOffset = isFixed ? 0 : window.scrollY;
+    const viewportTop = verticalOffset + gap;
+    const viewportBottom = verticalOffset + window.innerHeight - gap;
+    const below = verticalOffset + triggerRect.bottom + gap;
+    const above = verticalOffset + triggerRect.top - popoverRect.height - gap;
+
+    let top = below;
+    if (below + popoverRect.height > viewportBottom) {
+      top = above >= viewportTop
+        ? above
+        : Math.max(viewportTop, viewportBottom - popoverRect.height);
+    }
+
+    popover.style.top = `${Math.round(top)}px`;
+    if (isMobilePopover) {
+      popover.classList.add(positionedClass);
+      document.documentElement.classList.remove(measuringClass);
+    }
+  };
+
+  window.requestAnimationFrame(measureAndPosition);
+}
+
+function hideEventCoveredByCounter(counter: HTMLElement) {
+  window.requestAnimationFrame(() => {
+    const counterRect = counter.getBoundingClientRect();
+    const centerX = counterRect.left + counterRect.width / 2;
+
+    document.querySelectorAll<HTMLElement>(".academic-calendar .task-event").forEach((event) => {
+      const eventRect = event.getBoundingClientRect();
+      const coversSameColumn = centerX >= eventRect.left && centerX <= eventRect.right;
+      const coversSamePosition = Math.abs(counterRect.top - eventRect.top) < 2;
+
+      if (coversSameColumn && coversSamePosition) {
+        event.classList.add("task-event--covered-by-counter");
+      }
+    });
+  });
+}
+
 interface AcademicCalendarProps {
   tasks: Task[];
   isLoading: boolean;
@@ -47,10 +153,6 @@ interface AcademicCalendarProps {
     taskId: string,
     input: Pick<TaskInput, "startDate" | "endDate" | "allDay">,
   ) => Promise<void>;
-}
-
-function transparentEventColor(hexColor: string) {
-  return /^#[0-9A-F]{6}$/i.test(hexColor) ? `${hexColor}26` : hexColor;
 }
 
 export function AcademicCalendar({
@@ -66,6 +168,16 @@ export function AcademicCalendar({
   const calendarRef = useRef<CalendarRef>(null);
   const [title, setTitle] = useState("");
   const [activeView, setActiveView] = useState<CalendarView>("dayGridMonth");
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 600px)").matches);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 600px)");
+    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   const handleDatesSet = useCallback((info: DatesSetInfo) => {
     const localizedTitle = info.view.title;
@@ -87,7 +199,6 @@ export function AcademicCalendar({
       allDay: task.allDay,
       color,
       contrastColor: "var(--foreground)",
-      extendedProps: { taskColor: color },
       className: task.status === "COMPLETED" ? "task-event task-event--completed" : "task-event",
     };
   }), [tasks]);
@@ -216,10 +327,30 @@ export function AcademicCalendar({
           expandRows
           fixedWeekCount={false}
           showNonCurrentDates
-          dayMaxEvents={3}
+          dayMaxEvents={isMobile ? 1 : true}
+          moreLinkClass="calendar-more-link"
+          moreLinkDidMount={({ el }) => {
+            if (isMobile) hideEventCoveredByCounter(el);
+          }}
+          moreLinkWillUnmount={() => {
+            document.querySelectorAll(".task-event--covered-by-counter").forEach((event) => {
+              event.classList.remove("task-event--covered-by-counter");
+            });
+          }}
+          moreLinkClick={(info) => {
+            const trigger = info.jsEvent.currentTarget;
+            if (trigger instanceof HTMLElement) positionEventPopover(trigger);
+            return "popover";
+          }}
+          moreLinkContent={(info) => {
+            if (!isMobile) return info.numericText;
+            const total = info.num + 1;
+            return total === 1 ? "1" : `+${total}`;
+          }}
           navLinks
           nowIndicator
           allDayText="Todo el día"
+          eventTimeFormat={{ hour: "numeric", minute: "2-digit", hour12: true }}
           slotMinTime="06:00:00"
           slotMaxTime="23:00:00"
           slotDuration="00:30:00"
@@ -236,11 +367,10 @@ export function AcademicCalendar({
           dateClick={handleDateClick}
           events={events}
           eventClick={handleEventClick}
-          eventDidMount={({ el, event }) => {
-            const eventColor = String(event.extendedProps.taskColor ?? "#4F46E5");
-            el.style.setProperty("--task-accent", eventColor);
-            el.style.setProperty("--task-background", transparentEventColor(eventColor));
-          }}
+          eventTimeClass="task-event__time"
+          eventTitleClass="task-event__title"
+          popoverClass="calendar-event-popover"
+          popoverCloseClass="calendar-event-popover__close"
           editable
           eventStartEditable
           eventDurationEditable

@@ -483,6 +483,15 @@
   display: none;
 }
 
+.mobile-navigation .drawer__trigger {
+  display: grid;
+  place-items: center;
+}
+
+.mobile-navigation .drawer__trigger > svg {
+  margin: 0;
+}
+
 .page-content {
   width: min(100%, 92rem);
   margin-inline: auto;
@@ -873,7 +882,7 @@
   }
 
   .app-header__actions {
-    gap: 0.15rem;
+    gap: 0.4rem;
   }
 
   .header-create-button {
@@ -1128,13 +1137,11 @@
 
 .academic-calendar [role="grid"] {
   overflow: hidden;
-  border-radius: 0.9rem 0.9rem 0 0;
 }
 
 .academic-calendar [role="rowgroup"]:first-child,
 .academic-calendar [role="rowgroup"]:first-child > [role="row"] {
   overflow: hidden;
-  border-radius: 0.9rem 0.9rem 0 0;
 }
 
 .academic-calendar [role="columnheader"] {
@@ -1226,19 +1233,22 @@
   backdrop-filter: blur(8px);
 }
 
-.academic-calendar .task-event {
-  min-height: 1.75rem;
+.academic-calendar .task-event,
+.calendar-event-popover .task-event {
+  min-height: 2.25rem;
+  align-items: center;
   padding: 0.22rem 0.4rem !important;
   cursor: grab;
   border-inline-start-width: 3px;
-  border-color: var(--task-accent) !important;
+  border-color: var(--fc-event-color) !important;
   border-radius: 0.45rem;
   color: var(--foreground) !important;
-  background: var(--task-background) !important;
+  background: color-mix(in srgb, var(--fc-event-color) 15%, transparent) !important;
 }
 
-.academic-calendar .task-event > :first-child {
-  background: var(--task-accent) !important;
+.academic-calendar .task-event > :first-child,
+.calendar-event-popover .task-event > :first-child {
+  background: var(--fc-event-color) !important;
 }
 
 .academic-calendar .task-event:active {
@@ -1248,6 +1258,69 @@
 .academic-calendar .task-event--completed {
   opacity: 0.62;
   text-decoration: line-through;
+}
+
+.calendar-event-popover {
+  width: 21.875rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 1rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 0 !important;
+  border-radius: 1rem !important;
+  color: var(--overlay-foreground) !important;
+  background: var(--overlay) !important;
+  box-shadow: 0 0.75rem 2rem rgba(15, 23, 42, 0.16), var(--overlay-shadow) !important;
+}
+
+.dark .calendar-event-popover,
+[data-theme="dark"] .calendar-event-popover {
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.36), var(--overlay-shadow) !important;
+}
+
+.calendar-event-popover__close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--overlay-foreground) !important;
+  background: var(--surface-secondary) !important;
+  cursor: pointer;
+}
+
+.calendar-event-popover__close > svg {
+  pointer-events: none;
+}
+
+.calendar-event-popover .task-event {
+  width: 100%;
+  min-width: 0;
+  margin-block: 0.3rem;
+  padding: 0.45rem 0.6rem !important;
+}
+
+.calendar-event-popover .task-event__time {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.calendar-event-popover .task-event__title {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.academic-calendar .calendar-more-link {
+  display: flex;
+  min-height: 2.25rem;
+  align-items: center;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.45rem;
+  background: var(--surface-secondary);
 }
 
 @media (max-width: 900px) {
@@ -1271,6 +1344,10 @@
     align-items: stretch;
     flex-direction: column;
     gap: 1.15rem;
+  }
+
+  .calendar-hero__orb {
+    display: none;
   }
 
   .calendar-context {
@@ -1298,6 +1375,58 @@
 
   .calendar-toolbar__views .button {
     flex: 1;
+  }
+
+  .academic-calendar .calendar-more-link {
+    position: relative;
+    z-index: 2;
+    min-height: 1.25rem;
+    justify-content: center;
+    padding: 0.1rem 0.25rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    transform: translateY(calc(-1.25rem - 1px));
+  }
+
+  .academic-calendar--dayGridMonth .task-event {
+    min-height: 1.25rem;
+    justify-content: center;
+    padding: 0.1rem 0.25rem !important;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .academic-calendar--dayGridMonth .task-event > * {
+    display: none;
+  }
+
+  .academic-calendar--dayGridMonth .task-event::after {
+    content: "1";
+  }
+
+  .academic-calendar--dayGridMonth .task-event--covered-by-counter,
+  .academic-calendar--dayGridMonth [role="gridcell"]:has(.calendar-more-link) .task-event {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .calendar-event-popover {
+    position: fixed !important;
+    left: 50vw !important;
+    transform: translateX(-50%);
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+
+  .calendar-event-popover.calendar-event-popover--positioned {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  html.calendar-event-popover-is-measuring .calendar-event-popover {
+    visibility: hidden !important;
+    opacity: 0 !important;
   }
 
   .subjects-hero > .button {
