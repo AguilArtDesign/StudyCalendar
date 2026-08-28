@@ -15,7 +15,7 @@
     "database:check": "tsx src/utils/check-database.ts"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.9.1",
+    "@prisma/adapter-mariadb": "^7.10.0",
     "@prisma/client": "^7.9.1",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
